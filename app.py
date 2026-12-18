@@ -11,8 +11,16 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import UniqueConstraint
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "ganti-kunci-rahasia-ini")
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///absensi.db"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-this-secret")
+database_url = os.environ.get("DATABASE_URL", "sqlite:///absensi.db")
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+elif database_url.startswith("postgresql://"):
+    database_url = database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
@@ -364,12 +372,14 @@ def export_pdf():
 def init_db():
     with app.app_context():
         db.create_all()
-        if not User.query.filter_by(username="admin").first():
-            admin = User(username="admin", role="admin")
-            admin.set_password("admin123")
+        if not User.query.filter_by(username=os.environ.get("ADMIN_USERNAME", "admin")).first():
+            admin = User(username=os.environ.get("ADMIN_USERNAME", "admin"), role="admin")
+            admin.set_password(os.environ.get("ADMIN_PASSWORD", "admin123"))
             db.session.add(admin)
             db.session.commit()
 
+# Gunicorn imports app.py directly, so initialize tables during application startup.
+init_db()
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)

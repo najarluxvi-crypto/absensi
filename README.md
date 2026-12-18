@@ -12,3 +12,6 @@ Versi ini memperbarui tampilan menjadi sidebar biru-putih, dashboard ringkasan, 
 Login awal: `admin` / `admin123`.
 
 Catatan: data dashboard berasal dari database lokal SQLite. Jam masuk 08.00, batas lembur 17.00, dan tarif lembur contoh Rp20.000/jam adalah nilai awal yang perlu disesuaikan dengan kebijakan tempat kerja. Ganti password admin dan SECRET_KEY sebelum deployment.
+
+
+Untuk panduan deployment online, baca `DEPLOY_ONLINE.md`.

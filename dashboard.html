@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - AbsensiKita{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><div class="eyebrow">RINGKASAN AKTIVITAS</div><h1>Dashboard</h1><p>Selamat datang kembali, <strong>{{ current_user.username }}</strong>. Berikut ringkasan sistem hari ini.</p></div>
+  <div class="date-chip"><i class="bi bi-calendar-event"></i> {{ tahun_sekarang }}</div>
+</div>
+{% if current_user.role == 'admin' %}
+<div class="row g-3 metric-grid">
+  <div class="col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Karyawan Aktif</span><span class="metric-icon blue"><i class="bi bi-people"></i></span></div><div class="metric-value">{{ total_karyawan }}</div><div class="metric-note">Total karyawan terdaftar</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Hadir Hari Ini</span><span class="metric-icon green"><i class="bi bi-person-check"></i></span></div><div class="metric-value">{{ hadir }}</div><div class="metric-note">Hadir dan terlambat</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Estimasi Gaji Bulan Ini</span><span class="metric-icon violet"><i class="bi bi-wallet2"></i></span></div><div class="metric-value money">{{ rupiah(total_gaji) }}</div><div class="metric-note">Berdasarkan catatan kehadiran</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-top"><span>Pengeluaran Bulan Ini</span><span class="metric-icon orange"><i class="bi bi-receipt"></i></span></div><div class="metric-value money">{{ rupiah(total_pengeluaran) }}</div><div class="metric-note">Transaksi tercatat bulan ini</div></div></div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-xl-8"><div class="panel-card h-100"><div class="panel-heading"><div><h5>Grafik Kehadiran</h5><p>Jumlah karyawan hadir selama 7 hari terakhir</p></div><span class="soft-badge">7 hari</span></div><div class="chart-wrap"><canvas id="attendanceChart"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="panel-card h-100"><div class="panel-heading"><div><h5>Akses Cepat</h5><p>Pintasan pengelolaan sistem</p></div></div>
+    <a class="quick-link" href="{{ url_for('tambah_karyawan') }}"><span class="quick-icon"><i class="bi bi-person-plus"></i></span><span><strong>Tambah Karyawan</strong><small>Daftarkan karyawan baru</small></span><i class="bi bi-chevron-right ms-auto"></i></a>
+    <a class="quick-link" href="{{ url_for('absensi') }}"><span class="quick-icon"><i class="bi bi-calendar-check"></i></span><span><strong>Lihat Absensi</strong><small>Pantau kehadiran karyawan</small></span><i class="bi bi-chevron-right ms-auto"></i></a>
+    <a class="quick-link" href="{{ url_for('penggajian') }}"><span class="quick-icon"><i class="bi bi-cash-stack"></i></span><span><strong>Rekap Penggajian</strong><small>Periksa gaji per periode</small></span><i class="bi bi-chevron-right ms-auto"></i></a>
+    <a class="quick-link" href="{{ url_for('pengeluaran') }}"><span class="quick-icon"><i class="bi bi-wallet"></i></span><span><strong>Catat Pengeluaran</strong><small>Tambah transaksi operasional</small></span><i class="bi bi-chevron-right ms-auto"></i></a>
+  </div></div>
+</div>
+{% else %}
+<div class="panel-card"><h5>Absensi Saya</h5><p class="text-muted">Lakukan absensi masuk dan pulang sesuai jadwal kerja.</p><a class="btn btn-primary" href="{{ url_for('absensi') }}">Buka Halaman Absensi</a>
+<div class="table-responsive mt-4"><table class="table align-middle"><thead><tr><th>Tanggal</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr></thead><tbody>{% for a in absensi_saya %}<tr><td>{{ a.tanggal.strftime('%d-%m-%Y') }}</td><td>{{ a.jam_masuk.strftime('%H:%M') if a.jam_masuk else '-' }}</td><td>{{ a.jam_pulang.strftime('%H:%M') if a.jam_pulang else '-' }}</td><td><span class="soft-badge">{{ a.status }}</span></td></tr>{% else %}<tr><td colspan="4">Belum ada riwayat absensi.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% if current_user.role == 'admin' %}
+<script>
+const labels = {{ labels|tojson }};
+const values = {{ attendance_values|tojson }};
+new Chart(document.getElementById('attendanceChart'), {
+  type: 'line',
+  data: { labels, datasets: [{ label: 'Kehadiran', data: values, borderColor: '#3478f6',
+    backgroundColor: 'rgba(52,120,246,.12)', fill: true, tension: .35, borderWidth: 3,
+    pointRadius: 4, pointBackgroundColor: '#3478f6' }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+});
+</script>
+{% endif %}
+{% endblock %}

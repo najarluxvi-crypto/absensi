@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Login - AbsensiKita{% endblock %}
+{% block login_content %}
+<div class="login-card">
+  <div class="login-logo"><i class="bi bi-calendar2-check"></i></div>
+  <h2>Selamat Datang</h2><p>Masuk ke sistem absensi karyawan</p>
+  <form method="post">
+    <label class="form-label">Username</label><div class="input-icon"><i class="bi bi-person"></i><input class="form-control" name="username" placeholder="Masukkan username" required></div>
+    <label class="form-label mt-3">Password</label><div class="input-icon"><i class="bi bi-lock"></i><input class="form-control" type="password" name="password" placeholder="Masukkan password" required></div>
+    <button class="btn btn-primary w-100 mt-4">Masuk <i class="bi bi-arrow-right ms-1"></i></button>
+  </form>
+  <small class="text-muted d-block mt-3">Akun awal admin tersedia di README.</small>
+</div>
+{% endblock %}
